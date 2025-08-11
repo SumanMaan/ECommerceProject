@@ -1,0 +1,327 @@
+/* ========================================
+   Global Reset & Variables — Black & White
+======================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+:root {
+  /* Subtle light gray background gradient */
+  --bg-gradient: linear-gradient(120deg, #f7f7f8, #e9eaec);
+
+  /* Glass & borders */
+  --glass-bg: rgba(255, 255, 255, 0.14);
+  --border-glow: rgba(0, 0, 0, 0.12);
+
+  /* Typography & accent */
+  --primary-text: #111214;
+  --muted-text: #6b6f76;
+
+  /* Accent is just black for a classic monochrome look */
+  --accent: #111214;
+
+  --font-main: 'Poppins', sans-serif;
+  --max-width: 1200px;
+
+  /* Neutral shadow */
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+
+  --transition-fast: .25s ease;
+}
+
+/* Dark mode (optional, still grayscale) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-gradient: linear-gradient(120deg, #151518, #1d1f24);
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --border-glow: rgba(255, 255, 255, 0.10);
+    --primary-text: #e9e9ef;
+    --shadow: 0 8px 28px rgba(0,0,0,.45);
+    --accent: #f2f2f2; /* light accent in dark mode */
+  }
+}
+
+/* ========================================
+   Base Styles
+======================================== */
+html { font-size: 16px; }
+body{
+  font-family: var(--font-main);
+  background: var(--bg-gradient);
+  background-size: 300% 300%;
+  animation: bgMove 14s ease infinite;
+  color: var(--primary-text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  padding-top: 68px; /* room for sticky header */
+}
+img, video { max-width: 100%; height: auto; display: block; }
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* Reduce motion if user prefers */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* Main wrapper spacing */
+.page-main { padding: clamp(14px, 2.5vw, 26px); }
+
+/* ========================================
+   Header / Nav
+======================================== */
+.site-header{
+  position: sticky; top:0; z-index:1000;
+  background: rgba(255,255,255,.72);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+
+.nav-inner{
+  max-width: var(--max-width); margin: 0 auto;
+  display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; gap: 12px;
+  padding: 12px 16px;
+}
+
+.brand{
+  display: inline-flex; align-items: center; gap: 10px;
+  color: var(--primary-text); text-decoration: none; font-weight: 700;
+}
+.brand-logo{ display: inline-flex; filter: drop-shadow(0 3px 10px rgba(0,0,0,.18)); }
+.brand-text{
+  font-weight: 800;
+  font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+  letter-spacing: .3px;
+  /* Grayscale shimmer instead of orange */
+  background: linear-gradient(90deg, #111, #6a6a6a, #111);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShift 5s ease-in-out infinite;
+}
+
+.logo-svg { display: block; }
+.cart-stroke {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: drawCart 1s ease forwards, glowPulse 2.4s ease-in-out infinite 1.2s;
+}
+.wheel { transform-origin: center; }
+.brand:hover .wheel-left  { animation: wheelSpin .8s linear infinite; }
+.brand:hover .wheel-right { animation: wheelSpin .8s linear infinite .08s; }
+.sparkle { opacity: 0; animation: sparklePop .9s ease .6s forwards; }
+
+/* Hamburger */
+.nav-toggle{
+  display:none; background:none; border:none; cursor:pointer; padding:8px;
+}
+.nav-toggle .bar{
+  display:block; width:24px; height:2px; margin:5px 0; background: var(--primary-text);
+  transition: transform .25s ease, opacity .25s ease;
+}
+.nav-toggle.open .bar:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open .bar:nth-child(2){ opacity:0; }
+.nav-toggle.open .bar:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
+
+/* Nav links */
+.nav-links{ display:flex; align-items:center; justify-content:flex-end; gap:18px; }
+.nav-link{
+  position:relative; text-decoration:none; color: var(--primary-text); font-weight:600;
+  padding:8px 4px; transition: color .2s ease;
+}
+.nav-link::after{
+  content:''; position:absolute; left:0; bottom:-4px; height:2px; width:0;
+  background: currentColor; transition: width .2s ease;
+}
+.nav-link:hover{ color: var(--accent); }
+.nav-link:hover::after{ width:100%; }
+.nav-link.is-active{ color: var(--accent); }
+.nav-link.is-active::after{ width:100%; }
+
+/* Cart badge */
+.cart-link{ display:inline-flex; align-items:center; gap:8px; }
+.badge{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width: 22px; height:22px; padding:0 6px;
+  border-radius: 999px; background: var(--accent); color:#fff;
+  font-size:.8rem; font-weight:700; line-height:1;
+}
+
+/* Right-side group */
+.nav-group{ display:inline-flex; align-items:center; gap:12px; }
+.greet{ font-weight:600; color: var(--primary-text); opacity:.85; }
+
+.btn-link{
+  color: var(--primary-text); text-decoration:none; font-weight:600; padding:8px 10px;
+  border-radius:10px; transition: background .2s ease, color .2s ease;
+}
+.btn-link:hover{ background: rgba(0,0,0,.06); color: var(--accent); }
+
+.btn-cta{
+  text-decoration:none; color:#fff; background: var(--accent); font-weight:700;
+  padding:10px 14px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.25);
+  transition: transform .15s ease, filter .2s ease;
+}
+.btn-cta:hover{ transform: translateY(-2px); filter:brightness(1.05); }
+
+/* ========================================
+   Product Grid / Cards
+======================================== */
+.product-list{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: clamp(16px, 2.5vw, 28px);
+  margin: clamp(18px, 3vw, 40px) auto 0;
+  width: min(100% - 24px, var(--max-width));
+}
+
+.product-item{
+  background: var(--glass-bg);
+  border: 1px solid var(--border-glow);
+  border-radius: 16px;
+  padding: 16px;
+  text-align:center;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  transition: transform .2s ease, box-shadow .25s ease;
+  position:relative; overflow:hidden; will-change: transform;
+  animation: fadeInUp .6s ease both;
+}
+.product-item:hover{
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 14px 34px rgba(0,0,0,.18);
+}
+.product-item img{
+  width:100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 12px;
+  transition: transform .35s ease, filter .25s ease;
+}
+.product-item:hover img{ transform: scale(1.05); filter: brightness(1.06); }
+.product-item h3{
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  margin: 12px 0 6px; font-weight: 700;
+}
+.product-item p{
+  font-size: clamp(.88rem, 1.1vw, .95rem);
+  opacity:.9; margin-bottom: 10px; color: var(--muted-text);
+}
+.product-price{
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  font-weight:700; color:#111; margin-bottom: 8px; /* no green */
+}
+
+/* ========================================
+   Buttons
+======================================== */
+.btn{
+  display:inline-block; margin-top: 10px; padding: 10px 22px;
+  font-size: clamp(.9rem, 1.1vw, 1rem);
+  border:none; border-radius: 28px;
+  background: var(--accent); color:#fff; cursor:pointer;
+  transition: transform .15s ease, filter .25s ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.btn:hover{ transform: translateY(-2px); filter: brightness(1.05); }
+
+/* Outline button (optional) */
+.btn-outline{
+  background: transparent; color: var(--accent);
+  border: 1px solid currentColor;
+}
+.btn-outline:hover{ background: rgba(0,0,0,.06); }
+
+/* ========================================
+   Footer (Compact, Grayscale)
+======================================== */
+.site-footer {
+  background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.98) 100%);
+  color: #eee;
+  padding-top: 18px;
+  margin-top: 24px;
+  font-size: 0.95rem;
+}
+.footer-container{
+  max-width: var(--max-width);
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  padding: 0 14px;
+}
+.footer-col h4{
+  font-size: 1rem;
+  margin-bottom: 8px;
+  color: #fff;
+  position: relative;
+}
+.footer-col h4::after{
+  content: ""; position: absolute; left: 0; bottom: -5px;
+  width: 36px; height: 2px; background: #cfcfcf; /* thin gray rule */
+  opacity: .7;
+}
+.footer-col ul{ list-style: none; padding: 0; }
+.footer-col ul li{ margin-bottom: 6px; }
+.footer-col ul li a{
+  color: #cfcfcf; text-decoration: none; transition: color 0.2s ease;
+}
+.footer-col ul li a:hover{ color: #fff; }
+.social-icons{ margin-top: 8px; }
+.social-icons a{
+  display:inline-block; margin-right:8px; color:#f0f0f0; font-size:1.05rem;
+  transition: opacity .2s ease;
+}
+.social-icons a:hover{ opacity:.8; }
+.footer-bottom{
+  text-align:center; padding: 8px; margin-top: 10px;
+  background: rgba(0,0,0,0.9); font-size: .85rem; color: #bdbdbd;
+}
+
+/* ========================================
+   Animations (grayscale-friendly)
+======================================== */
+@keyframes fadeInUp{ from{transform:translateY(22px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes textShift{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+@keyframes drawCart{ to { stroke-dashoffset: 0; } }
+@keyframes wheelSpin{ to { transform: rotate(360deg); } }
+@keyframes sparklePop{
+  0% { transform: scale(.6) translateY(-2px); opacity: 0; }
+  60%{ opacity: 1; }
+  100%{ transform: scale(1) translateY(0); opacity: .9; }
+}
+/* Neutral “glow” using black shadow instead of orange */
+@keyframes glowPulse{
+  0%,100% { filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+  50%     { filter: drop-shadow(0 0 10px rgba(0,0,0,.35)); }
+}
+
+/* ========================================
+   Responsive tweaks
+======================================== */
+@media (max-width: 960px){
+  .nav-inner{ grid-template-columns: auto auto 1fr; }
+  .nav-toggle{ display:inline-block; order:2; }
+  .nav-links{
+    position: fixed; inset: 64px 0 0 0;
+    background: rgba(255,255,255,.95);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 12px 40px rgba(0,0,0,.12);
+    display: grid; align-content:flex-start; gap: 8px;
+    padding: 16px; transform: translateY(-100%);
+    transition: transform .25s ease;
+  }
+  .nav-links.open{ transform: translateY(0); }
+  body.no-scroll{ overflow:hidden; }
+  .brand{ order:1; }
+}
+
+@media (max-width: 600px){
+  html{ font-size: 15px; }
+  .badge{ min-width: 20px; height:20px; font-size:.75rem; }
+  .btn-cta{ padding: 9px 12px; }
+}
